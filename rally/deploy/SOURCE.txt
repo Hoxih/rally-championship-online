@@ -1,0 +1,16 @@
+Rally Championship Online · 2026-12-28
+Community build for desktop Chrome. Local modifications include an observer of
+finished stages, the driver portal and new nationalities. See engine/README.md
+(Licence and legal), engine/LICENSE and the individual dependency notices.
+The port is GPL-3.0-or-later. Each driver supplies the original game data.
+
+The engine directory is the combined source tree used for the Web build, with
+the result observer already included. Use the pinned Cargo.lock, rust-toolchain
+and Emscripten SDK in engine/README.md and tools/web/build.sh. Run from engine:
+  bash tools/web/build.sh
+  bash tools/web/build_codes.sh
+The launcher HTML is provided in rally/play/index.html. Serve the compiled JS,
+WASM and tools/web browser helpers next to it. Serve rally/public/ at the site
+root. Use HTTPS, COOP same-origin and COEP require-corp. The web shell uses the
+Rally API for the driver profile and weekly leaderboard. The game data, browser
+profiles, server configuration and account databases are private and separate.

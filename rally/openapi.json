@@ -1,0 +1,675 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Rally Online local",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8392"
+    }
+  ],
+  "paths": {
+    "/api/guest": {
+      "post": {
+        "summary": "Abrir invitado o recuperar al piloto actual",
+        "responses": {
+          "200": {
+            "description": "Lectura o acuse de un UUID idéntico"
+          },
+          "201": {
+            "description": "Creado"
+          },
+          "400": {
+            "description": "Solicitud inválida"
+          },
+          "403": {
+            "description": "Origen"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "429": {
+            "description": "Límite"
+          },
+          "500": {
+            "description": "Error de servicio"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profiles": {
+      "post": {
+        "summary": "Alta local con alias",
+        "responses": {
+          "201": {
+            "description": "Creado"
+          },
+          "400": {
+            "description": "Solicitud inválida"
+          },
+          "403": {
+            "description": "Origen"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "429": {
+            "description": "Límite"
+          },
+          "500": {
+            "description": "Error de servicio"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "alias": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 24
+                  },
+                  "country": {
+                    "type": "string",
+                    "description": "ISO 3166-1 alpha-2",
+                    "pattern": "^[A-Z]{2}$"
+                  }
+                },
+                "required": [
+                  "alias",
+                  "country"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me": {
+      "get": {
+        "summary": "Perfil actual con indicador registered o id nulo",
+        "responses": {
+          "200": {
+            "description": "Lectura o acuse de un UUID idéntico"
+          },
+          "400": {
+            "description": "Solicitud inválida"
+          },
+          "403": {
+            "description": "Origen"
+          },
+          "429": {
+            "description": "Límite"
+          },
+          "500": {
+            "description": "Error de servicio"
+          }
+        }
+      }
+    },
+    "/api/countries": {
+      "get": {
+        "summary": "Códigos ISO 3166-1 alpha-2 admitidos para el país del piloto",
+        "responses": {
+          "200": {
+            "description": "Lista de códigos válidos",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z]{2}$" } }
+              }
+            }
+          },
+          "403": { "description": "Origen" },
+          "429": { "description": "Límite" }
+        }
+      }
+    },
+    "/api/me/country": {
+      "post": {
+        "summary": "Actualizar el país del piloto con sesión iniciada mediante la cookie rally",
+        "security": [{ "pilot": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "country": {
+                    "type": "string",
+                    "description": "Código ISO 3166-1 alpha-2 de /api/countries",
+                    "pattern": "^[A-Z]{2}$",
+                    "example": "CL"
+                  }
+                },
+                "required": ["country"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Perfil actualizado con id, alias, country y registered" },
+          "400": { "description": "País o solicitud inválidos" },
+          "401": { "description": "Se requiere una sesión de cuenta vigente" },
+          "403": { "description": "Origen" },
+          "429": { "description": "Límite" },
+          "500": { "description": "Error de servicio" }
+        }
+      }
+    },
+    "/api/results": {
+      "post": {
+        "summary": "Registrar una meta o una declaración histórica. UUID persistente por llegada.",
+        "responses": {
+          "200": {
+            "description": "Lectura o acuse de un UUID idéntico"
+          },
+          "201": {
+            "description": "Creado"
+          },
+          "400": {
+            "description": "Solicitud inválida"
+          },
+          "401": {
+            "description": "Piloto inválido"
+          },
+          "403": {
+            "description": "Origen"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "422": {
+            "description": "Coherencia"
+          },
+          "429": {
+            "description": "Límite"
+          },
+          "500": {
+            "description": "Error de servicio"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "owner": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "course": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 35
+                      },
+                      "car": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 39
+                      },
+                      "category": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 15
+                      },
+                      "timeMs": {
+                        "type": "integer",
+                        "minimum": 10000,
+                        "maximum": 3600000,
+                        "multipleOf": 10
+                      },
+                      "source": {
+                        "const": "web"
+                      },
+                      "ss": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 6
+                      },
+                      "engine": {
+                        "const": "9019bda63-web-1"
+                      },
+                      "direction": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "tyre": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 255
+                      },
+                      "track": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 65535
+                      },
+                      "drivenAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "session": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "outcome": {
+                        "const": "finished"
+                      },
+                      "mode": {
+                        "type": "string",
+                        "enum": [
+                          "arcade",
+                          "single",
+                          "championship",
+                          "trial"
+                        ]
+                      },
+                      "level": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 6
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "owner",
+                      "course",
+                      "car",
+                      "category",
+                      "timeMs",
+                      "source",
+                      "ss",
+                      "engine",
+                      "direction",
+                      "tyre",
+                      "track",
+                      "drivenAt",
+                      "session",
+                      "outcome"
+                    ],
+                    "additionalProperties": false,
+                    "dependentRequired": {
+                      "mode": [
+                        "level"
+                      ],
+                      "level": [
+                        "mode"
+                      ]
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "owner": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "course": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 35
+                      },
+                      "car": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 39
+                      },
+                      "category": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 15
+                      },
+                      "timeMs": {
+                        "type": "integer",
+                        "minimum": 10000,
+                        "maximum": 3600000,
+                        "multipleOf": 10
+                      },
+                      "source": {
+                        "const": "history"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "owner",
+                      "course",
+                      "car",
+                      "category",
+                      "timeMs",
+                      "source"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "pilot": []
+          }
+        ]
+      }
+    },
+    "/api/drivers/{id}": {
+      "get": {
+        "summary": "Ficha y últimos 100 resultados",
+        "responses": {
+          "200": {
+            "description": "Lectura o acuse de un UUID idéntico"
+          },
+          "400": {
+            "description": "Solicitud inválida"
+          },
+          "403": {
+            "description": "Origen"
+          },
+          "404": {
+            "description": "Perfil ausente"
+          },
+          "429": {
+            "description": "Límite"
+          },
+          "500": {
+            "description": "Error de servicio"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path",
+            "required": true
+          }
+        ]
+      }
+    },
+    "/api/board": {
+      "get": {
+        "summary": "Mejor registro por perfil y condiciones, por tramo",
+        "responses": {
+          "200": {
+            "description": "Lectura o acuse de un UUID idéntico"
+          },
+          "400": {
+            "description": "Solicitud inválida"
+          },
+          "403": {
+            "description": "Origen"
+          },
+          "429": {
+            "description": "Límite"
+          },
+          "500": {
+            "description": "Error de servicio"
+          }
+        },
+        "parameters": [
+          {
+            "name": "source",
+            "schema": {
+              "enum": [
+                "web",
+                "history"
+              ]
+            },
+            "in": "query",
+            "required": true
+          },
+          {
+            "name": "course",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 35
+            },
+            "in": "query",
+            "required": true
+          },
+          {
+            "name": "category",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 15
+            },
+            "in": "query",
+            "required": false
+          },
+          {
+            "name": "car",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 39
+            },
+            "in": "query",
+            "required": false
+          },
+          {
+            "name": "owner",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "query",
+            "required": false
+          },
+          {
+            "name": "country",
+            "schema": {
+              "type": "string",
+              "description": "ISO 3166-1 alpha-2",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "in": "query",
+            "required": false
+          },
+          {
+            "name": "status",
+            "schema": {
+              "enum": [
+                "pending",
+                "verified"
+              ]
+            },
+            "in": "query",
+            "required": false
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "arcade",
+                "single",
+                "championship",
+                "trial"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/week": {
+      "get": {
+        "summary": "Mejor crono por alias, modo, tramo, clase y condiciones desde el lunes UTC",
+        "responses": {
+          "200": {
+            "description": "Lectura o acuse de un UUID idéntico"
+          },
+          "400": {
+            "description": "Solicitud inválida"
+          },
+          "403": {
+            "description": "Origen"
+          },
+          "429": {
+            "description": "Límite"
+          },
+          "500": {
+            "description": "Error de servicio"
+          }
+        }
+      }
+    },
+    "/api/register": {
+      "post": {
+        "summary": "Registrar alias o conservar el piloto invitado de esta sesión",
+        "responses": {
+          "201": {
+            "description": "Perfil de sesión"
+          },
+          "400": {
+            "description": "Formulario inválido"
+          },
+          "429": {
+            "description": "Límite de intentos"
+          },
+          "409": {
+            "description": "Alias ocupado"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "alias",
+                  "password"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "alias": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 24
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 8,
+                    "maxLength": 128,
+                    "writeOnly": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/login": {
+      "post": {
+        "summary": "Iniciar sesión mediante alias y contraseña",
+        "responses": {
+          "200": {
+            "description": "Perfil de sesión"
+          },
+          "400": {
+            "description": "Formulario inválido"
+          },
+          "429": {
+            "description": "Límite de intentos"
+          },
+          "401": {
+            "description": "Credenciales incorrectas"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "alias",
+                  "password"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "alias": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 24
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 8,
+                    "maxLength": 128,
+                    "writeOnly": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/logout": {
+      "post": {
+        "summary": "Cerrar solo esta sesión",
+        "responses": {
+          "200": {
+            "description": "Perfil de sesión"
+          },
+          "400": {
+            "description": "Formulario inválido"
+          },
+          "429": {
+            "description": "Límite de intentos"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "pilot": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "rally"
+      }
+    }
+  }
+}

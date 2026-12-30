@@ -1,0 +1,56 @@
+<main id="launch" aria-label="Rally Championship Online">
+ <header class="nav">
+  <div class="brand"><i aria-hidden="true"></i>Rally Championship <em>Online</em></div>
+  <nav aria-label="Driver account">
+   <strong id="pilot"></strong>
+   <button type="button" id="signin">Sign in</button>
+   <button type="button" id="signup">Create account</button>
+   <button type="button" id="logout" hidden>Sign out</button>
+  </nav>
+ </header>
+ <div class="paddock">
+  <section class="artwork">
+   <h1 id="title" hidden>Rally Championship</h1>
+   <img id="illustration" src="/cover.svg" alt="Rally Championship" width="1280" height="960">
+   <canvas id="art" aria-label="Rally Championship" hidden></canvas>
+   <div class="controls">
+    <button id="go" type="button">Play</button>
+    <p id="note" role="status"></p>
+    <progress id="progress" max="100" value="0" hidden></progress>
+   </div>
+  </section>
+  <section class="board" aria-labelledby="times-title">
+   <div class="board-heading">
+    <h2 id="times-title">Weekly times</h2>
+    <span id="dates"></span>
+   </div>
+   <select id="mode" aria-label="Game mode">
+    <option value="">All modes</option>
+    <option value="arcade">Arcade</option>
+    <option value="championship">Championship</option>
+    <option value="single">Single Rally</option>
+    <option value="trial">Time Trial</option>
+   </select>
+   <div class="columns"><span>Pos</span><span>Driver / Stage</span><span>Time</span></div>
+   <ol id="times"></ol>
+   <div id="empty" role="status">
+    <i aria-hidden="true"></i><strong id="empty-title">Loading times…</strong>
+    <span id="empty-text"></span>
+   </div>
+   <div class="week-end">Provisional results <span>Mon – Sun · UTC</span></div>
+  </section>
+ </div>
+ <dialog id="login" aria-labelledby="form-title">
+  <button type="button" aria-label="Close" id="close">×</button>
+  <form id="account">
+   <h2 id="form-title">Sign in</h2>
+   <label for="alias">Alias</label>
+   <input id="alias" name="alias" autocomplete="username" minlength="2" maxlength="24" required>
+   <label for="password">Password</label>
+   <input id="password" name="password" type="password" minlength="8" maxlength="128" required aria-describedby="hint">
+   <span id="hint">8 characters minimum</span>
+   <p id="feedback" role="alert"></p>
+   <button type="submit" id="submit">Sign in</button>
+  </form>
+ </dialog>
+</main>

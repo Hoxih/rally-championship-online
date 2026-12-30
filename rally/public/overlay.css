@@ -1,0 +1,18 @@
+#prestart,#stage-times{pointer-events:none;position:fixed;z-index:100;color:white;font-family:Arial,Helvetica,sans-serif;line-height:1.2;font-variant-numeric:tabular-nums}
+#prestart{inset:0;display:grid;place-items:center;background:#02050e}
+#prestart[hidden],#stage-times[hidden],#prestart [hidden]{display:none!important}
+#prestart #cover{display:block!important;width:100% !important;height:100% !important;position:absolute;inset:0;object-fit:contain;background:#02050e}
+#loading-strip{position:absolute;bottom:0;left:0;right:0;background:#03091cf2;padding:12px max(3vw,16px);display:flex;justify-content:space-between;gap:15px;align-items:center;border-top:2px solid #546fe7}
+#meter{width:clamp(100px,17vw,360px);height:4px;background:#334173;margin-top:7px;overflow:hidden}
+#meter::before{content:'';display:block;width:46%;background:#ffcc39;height:100%;animation:load 1.7s ease-in-out infinite alternate}
+@keyframes load{from{transform:translateX(-10%)}to{transform:translateX(130%)}}
+#weekly{display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;justify-content:flex-end;font-size:clamp(12px,1.15vw,17px)}
+#weekly b,#stage-times b{color:#ffda4a}
+#stage-times{right:3vw;top:16vh;max-width:min(86vw,355px);min-width:min(74vw,288px);padding:1rem 1.1rem;background:#071331f2;box-shadow:0 10px 32px #0006;border-top:4px solid #ffcd3e;border-bottom:1px solid #7298ff;letter-spacing:.015em}
+#stage-times header{display:flex;align-items:center;justify-content:space-between;color:#aabffc;gap:1em;font-size:.75rem;font-weight:700}
+#stage-times strong{font-size:2.15rem;font-weight:800;letter-spacing:-.04em;margin:.2em 0;display:block}
+#stage-times p{margin:.42rem 0;color:#e0e9f9;font-size:.95rem}
+#stage-times .pace{display:flex;justify-content:space-between;gap:1em}
+#stage-times small{display:block;color:#b4c3ec;margin-top:.85em;padding-top:.65em;border-top:1px solid #ffffff30}
+@media(prefers-reduced-motion:reduce){#meter::before{animation:none}}
+@media(max-width:690px){#weekly span:nth-child(n+3){display:none}#loading-strip{font-size:13px}}
