@@ -713,8 +713,8 @@ pub struct RecordRow {
     /// What ranks the row: a score in the table of best scores (table 0), a time in hundredths
     /// of a second in the arcade's tables (table 1) and in a stage's best times (table 2).
     pub figure: u32,
-    /// The driver's nationality, 0 to 39: the number of a flag, as a flag cell of a page's table
-    /// takes it ([`ColumnKind::Flag`](crate::page::ColumnKind::Flag)).
+    /// The driver's nationality, 0 to [`MAX_FLAG`](crate::page::MAX_FLAG), as a
+    /// [flag cell](crate::page::ColumnKind::Flag) of a page's table takes it.
     pub nation: u32,
     /// The car's id ([`CarRecord::id`]); empty when the car is not one in force.
     pub car: String,
@@ -732,7 +732,7 @@ pub struct StandingRow {
     pub position: u32,
     /// The driver's name, as the game's pages show it.
     pub name: String,
-    /// The driver's nationality, 0 to 39: the number of a flag ([`RecordRow::nation`]).
+    /// The driver's nationality, as [`RecordRow::nation`].
     pub nation: u32,
     /// The car's id ([`CarRecord::id`]); empty when the car is not one in force.
     pub car: String,
@@ -779,7 +779,7 @@ pub struct RankingRow {
     pub position: u32,
     /// The driver's name, as the game's pages show it.
     pub name: String,
-    /// The driver's nationality, 0 to 39: the number of a flag ([`RecordRow::nation`]).
+    /// The driver's nationality, as [`RecordRow::nation`].
     pub nation: u32,
     /// The car's id ([`CarRecord::id`]); empty when the car is not one in force.
     pub car: String,

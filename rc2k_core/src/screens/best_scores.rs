@@ -53,9 +53,7 @@ pub enum Keep {
     Below4,
 }
 
-pub(crate) fn flag_glyph(nation: u32) -> u32 {
-    0x1C_u32.wrapping_add(nation)
-}
+pub(crate) use crate::nationalities::flag_sprite as flag_glyph;
 
 /// A row names a car by a number from here on when the car's picture is a glyph a mod added: the number
 /// less this is the glyph.
@@ -450,6 +448,14 @@ mod tests {
         }
         fn keep(&mut self, w: Work, v: u32) {
             self.0.push(format!("keep {w:?} {v}"));
+        }
+    }
+
+    #[test]
+    fn nationalities_use_the_same_sprites_in_scores_and_pages() {
+        for (nation, sprite) in [(0, 28), (39, 67), (40, 0x10000), (53, 0x1000D), (54, 28)] {
+            assert_eq!(flag_glyph(nation), sprite);
+            assert_eq!(crate::screens::settings_pages::flag_sprite(nation), sprite);
         }
     }
 

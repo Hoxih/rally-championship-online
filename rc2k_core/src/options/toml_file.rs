@@ -268,6 +268,26 @@ mod tests {
     }
 
     #[test]
+    fn nationalities_survive_toml_and_binary_options_for_each_player() {
+        use crate::options::old_file;
+
+        for ids in [[0u32, 1, 21, 39], [40, 41, 52, 53]] {
+            let mut options = sample();
+            for (record, id) in options.players.records.iter_mut().zip(ids) {
+                record.0[4..8].copy_from_slice(&id.to_le_bytes());
+            }
+            let binary = old_file::write(&options, 123);
+            let loaded = old_file::read(&binary).unwrap().unwrap();
+            let text = write(&loaded, None).unwrap();
+            let back = read_options(&text, &Options::default()).unwrap().unwrap();
+            assert_eq!(old_file::write(&back, 123), binary);
+            for (record, id) in back.players.records.iter().zip(ids) {
+                assert_eq!(&record.0[4..8], &id.to_le_bytes());
+            }
+        }
+    }
+
+    #[test]
     fn every_value_comes_back() {
         for salt in [0, 3, 1000] {
             let o = full_sample(salt);

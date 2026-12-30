@@ -23,6 +23,7 @@ pub mod memory;
 pub mod menu;
 pub mod mods;
 pub mod net;
+pub mod nationalities;
 pub mod options;
 pub mod physics;
 pub mod programs;

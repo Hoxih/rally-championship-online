@@ -23,7 +23,7 @@ pub const LAST: u32 = 0x21FF;
 
 /// Whether `id` is an own text's.
 pub(crate) fn is_own(id: u32) -> bool {
-    (FIRST..=LAST).contains(&id)
+    (FIRST..=LAST).contains(&id) || crate::nationalities::own_name(id).is_some()
 }
 
 /// The first and last id of a text a mod gives (the name of a rally it adds): the program makes
@@ -1147,11 +1147,18 @@ pub fn text(id: u32, language: Option<&File>) -> Option<&[u8]> {
     language
         .and_then(|file| file.get(id))
         .or_else(|| english().get(id))
+        .or_else(|| crate::nationalities::own_name(id))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn chile_has_a_built_in_name_without_original_language_resources() {
+        assert_eq!(text(0x2B00, None), Some(&b"chile"[..]));
+        assert!(is_own(0x2B00));
+    }
 
     #[test]
     fn ids_and_keys_are_unique_and_inside_the_range() {

@@ -464,7 +464,7 @@ const TIMED_LAYOUT: EntryLayout = EntryLayout {
 };
 /// The highest player number, and the limits (exclusive) of an entry's nation, group and car.
 const MOST_PLAYER: u32 = 4;
-const NATIONS: u32 = 0x100;
+const NATIONS: u32 = crate::nationalities::COUNT;
 const GROUPS: u32 = 0x100;
 const CARS: u32 = 0x400;
 /// The first character a name may hold (a space; below are control characters).

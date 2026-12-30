@@ -24,8 +24,7 @@ pub struct Player {
     /// The player's number from 0 at the start of the game; nothing reads it after (the saved
     /// games carry it as it is).
     pub index_at_start: u32,
-    /// The player's nationality (0 Great Britain, 1 Argentina, ..; `CaptionTables.nationalities[0]`
-    /// has their strings, the flag is sprite 0x1C + it).
+    /// The player's stable nationality ID (see [`crate::nationalities`]).
     pub nationality: u32,
     /// The number of the player's car.
     pub car_number: u32,
@@ -400,7 +399,7 @@ layout! {
 /// A setting the players' pages change.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Setting {
-    /// 0 .. 0x27, round.
+    /// Cycles through the nationality catalogue.
     Nationality,
     /// 0 .. 6, round.
     View,
@@ -682,7 +681,7 @@ pub fn stepped(s: Setting, value: u32, up: bool) -> u32 {
         }
     };
     match s {
-        Setting::Nationality => wrap(0x27),
+        Setting::Nationality => wrap(crate::nationalities::COUNT - 1),
         Setting::View => wrap(6),
         Setting::SecondView => wrap(4),
         Setting::RaceNumber => {
@@ -900,10 +899,44 @@ mod tests {
     }
 
     #[test]
+    fn nationalities_step_independently_for_four_players() {
+        use crate::menu::tables::{ItemFn, MENUS};
+
+        let step = |up| ItemFn::StepSetting {
+            setting: Setting::Nationality,
+            up,
+        };
+        let selectors: Vec<_> = MENUS
+            .iter()
+            .flat_map(|menu| menu.items)
+            .filter(|item| item.on_key[2] == step(false))
+            .collect();
+        assert_eq!(selectors.len(), 4);
+        let mut players = [Player::from_le_bytes([0; RECORD_LEN]); 4];
+        for (player, id) in players.iter_mut().zip([39, 0, 42, 53]) {
+            player.nationality = id;
+        }
+        for (slot, key) in [3, 2, 2, 3].into_iter().enumerate() {
+            let keys = selectors[slot].on_key;
+            assert_eq!(keys[3], step(true));
+            let ItemFn::StepSetting { setting, up } = keys[key] else {
+                panic!("missing player setting");
+            };
+            players[slot].change(setting, up);
+        }
+        assert_eq!(players.map(|p| p.nationality), [40, 53, 41, 0]);
+        for id in 0..crate::nationalities::COUNT {
+            let next = stepped(Setting::Nationality, id, true);
+            assert_eq!(next, (id + 1) % crate::nationalities::COUNT);
+            assert_eq!(stepped(Setting::Nationality, next, false), id);
+        }
+    }
+
+    #[test]
     fn settings() {
         assert_eq!(
             (
-                stepped(Setting::Nationality, 0x27, true),
+                stepped(Setting::Nationality, crate::nationalities::COUNT - 1, true),
                 stepped(Setting::View, 0, false)
             ),
             (0, 6)

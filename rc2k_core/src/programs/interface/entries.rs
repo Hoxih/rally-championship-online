@@ -208,6 +208,10 @@ mod tests {
         };
         let load = |saved| decode_entries(&build(&with(saved)), Place::SavedGames);
         assert!(load(good()).is_ok());
+        let mut extended = good();
+        extended.players[0].nation = 40;
+        extended.players[1].nation = 53;
+        assert!(load(extended).is_ok());
         let why = open(&build(&with(good()))).unwrap_err();
         assert!(why.0.contains("not the load screen's"), "{why}");
         let bad = [

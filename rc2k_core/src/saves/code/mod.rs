@@ -474,6 +474,45 @@ mod tests {
     }
 
     #[test]
+    fn nationalities_above_the_last_flag_are_refused_in_score_codes() {
+        let mut state = sample();
+        state.best.as_mut().unwrap().real[0].entry[8..12].copy_from_slice(&54u32.to_le_bytes());
+        assert!(matches!(
+            PlayerState::decode(&state.encode()),
+            Err(CodeError::Range(_))
+        ));
+    }
+
+    #[test]
+    fn nationalities_survive_score_and_time_codes() {
+        use crate::saves::scores::{ENTRY_LEN, ScoreEntry};
+
+        for nation in [0, 39, 40, 53] {
+            let mut state = sample();
+            let rows = &mut state.best.as_mut().unwrap().real;
+            let mut time = BestTime::read(&rows[0].entry);
+            time.head.nation = nation;
+            time.write(&mut rows[0].entry);
+            let mut score = [0; ENTRY_LEN];
+            ScoreEntry {
+                nation,
+                player: 1,
+                ..ScoreEntry::default()
+            }
+            .write(&mut score);
+            rows.push(Real {
+                table: 0,
+                list: 0,
+                entry: score.to_vec(),
+            });
+            for row in rows {
+                assert_eq!(&row.entry[8..12], &nation.to_le_bytes());
+            }
+            assert_eq!(PlayerState::decode(&state.encode()).unwrap(), state);
+        }
+    }
+
+    #[test]
     fn a_state_survives_its_text() {
         let s = sample();
         let text = s.encode();

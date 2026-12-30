@@ -212,6 +212,31 @@ mod tests {
     }
 
     #[test]
+    fn nationalities_survive_both_save_formats_for_each_player() {
+        use crate::menu::player::Player;
+        use crate::saves::savegame::{CAR_LEN, car_at};
+
+        for ids in [[0, 1, 21, 39], [40, 42, 48, 53]] {
+            let mut file = original(0);
+            for (slot, id) in ids.into_iter().enumerate() {
+                let mut player = Player::from_le_bytes([0; CAR_LEN]);
+                player.nationality = id;
+                let at = STATE_AT + car_at(slot);
+                file[at..at + CAR_LEN].copy_from_slice(&player.to_file_bytes());
+                assert_eq!(&file[at + 4..at + 8], &id.to_le_bytes());
+            }
+            let own = OwnSave::from_original(&file).unwrap();
+            let back = OwnSave::parse(&own.to_bytes()).unwrap().to_original();
+            assert_eq!(back, file);
+            for (slot, id) in ids.into_iter().enumerate() {
+                let at = STATE_AT + car_at(slot);
+                let player = Player::from_file_bytes(back[at..at + CAR_LEN].try_into().unwrap());
+                assert_eq!(player.nationality, id);
+            }
+        }
+    }
+
+    #[test]
     fn the_sizes_agree() {
         assert_eq!(STATE_AT + LEN + REST_LEN, ORIGINAL_LEN);
         assert_eq!(REST_LEN, 0xD74);

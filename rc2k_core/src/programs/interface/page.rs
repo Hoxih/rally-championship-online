@@ -18,6 +18,9 @@ use rc2k_program::page::{
 use rc2k_program::tags::interface as tag;
 use std::collections::HashSet;
 
+// The standalone program API cannot depend on the host's catalogue.
+const _: () = assert!(MAX_FLAG + 1 == crate::nationalities::COUNT);
+
 /// Counts the text a page holds against `MAX_PAGE_TEXT_CHARS`.
 struct TextBudget(usize);
 
@@ -948,7 +951,9 @@ mod tests {
         };
         let ok = |kind, cell: &str| decode_page(&bytes(&page(vec![table(kind, cell)]))).is_ok();
         assert!(ok(ColumnKind::Flag, "39"));
-        assert!(!ok(ColumnKind::Flag, "40"));
+        assert!(ok(ColumnKind::Flag, "40"));
+        assert!(ok(ColumnKind::Flag, "53"));
+        assert!(!ok(ColumnKind::Flag, "54"));
         assert!(ok(ColumnKind::Car, "33"));
         // A car the mods in force added: the host checks it is in force.
         assert!(ok(ColumnKind::Car, "255"));

@@ -321,6 +321,14 @@ mod tests {
     }
 
     #[test]
+    fn nationalities_in_driver_names() {
+        let text = b"name000 A 39\r\nname001 B 40\r\nname002 C 53\r\nname003 D 54\r\n\0";
+        let rows = driver_names(&text[..], &CaseTable::ascii()).unwrap();
+        let nations = [0, 1, 2, 3].map(|i| rows[i].as_ref().unwrap().nation);
+        assert_eq!(nations, [Some(39), Some(40), Some(53), None]);
+    }
+
+    #[test]
     fn keys_values_numbers() {
         let at = find(b"logfile").unwrap();
         assert_eq!(number(TEXT, at).unwrap(), 10);
@@ -370,7 +378,7 @@ pub fn read_driver_names(
 /// The drivers' entries.
 pub const DRIVERS: usize = 180;
 /// The nations and the cars a driver's entry can name (numbers below these are kept).
-const NATIONS: u32 = 0x28;
+const NATIONS: u32 = crate::nationalities::COUNT;
 const CARS: u32 = 0x22;
 /// The most of a name kept.
 pub(crate) const NAME_MAX: usize = 30;

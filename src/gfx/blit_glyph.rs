@@ -60,6 +60,14 @@ const GLYPH_OUT_OF_RANGE: FatalError = FatalError {
     message: "",
 };
 
+/// Resolve virtual country sprites only; all original sprite/font indices stay unchanged.
+fn nationality_glyph(glyph: u32, fonts: &crate::gfx::owner::FontStores) -> u32 {
+    use rc2k_core::nationalities::{NEW_FLAG_BASE, COUNT, ORIGINAL_COUNT};
+    if (NEW_FLAG_BASE..NEW_FLAG_BASE + COUNT - ORIGINAL_COUNT).contains(&glyph) {
+        fonts.flag_glyph_base.get() + glyph - NEW_FLAG_BASE
+    } else { glyph }
+}
+
 /// Record number `glyph` of a glyph table after the three checks.
 pub fn glyph_record<'a>(
     fonts: &'a crate::gfx::owner::FontStores,
@@ -67,6 +75,7 @@ pub fn glyph_record<'a>(
     table: u32,
     glyph: u32,
 ) -> Result<Glyphs<'a>, Refused> {
+    let glyph = nationality_glyph(glyph, fonts);
     if surface.target.is_none() {
         return Err(NO_SURFACE.into());
     }
@@ -210,6 +219,7 @@ pub fn blit_glyph_on_surface(
     palette: Option<u32>,
     gfx: &crate::gfx::owner::Gfx,
 ) -> Result<(), Refused> {
+    let glyph = if palette.is_none() { nationality_glyph(glyph, &gfx.fonts) } else { glyph };
     let surface = surface(gfx);
     let record = glyph_record(&gfx.fonts, &surface, table, glyph)?;
     let before = read_scratch(gfx);

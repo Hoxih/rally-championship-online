@@ -36,7 +36,8 @@ pub struct Record {
 pub const CARS: u8 = crate::race::cars::TABLE_CARS as u8;
 
 /// The nationalities a record may name (the flags the lobby has sprites for).
-pub const NATIONALITIES: u8 = 40;
+pub const NATIONALITIES: u8 = crate::nationalities::COUNT as u8;
+const _: () = assert!(crate::nationalities::COUNT <= u8::MAX as u32);
 
 impl Record {
     /// The record with what no honest machine sends put right, so that the lobby and the race
@@ -177,6 +178,18 @@ pub fn not_finished(outcome: RaceOutcome) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn nationalities_round_trip_in_the_fourth_byte() {
+        for id in 0..NATIONALITIES {
+            let mut bytes = [0; 16];
+            bytes[..7].copy_from_slice(&own_record(3, 4, id, 7, 1, 9));
+            assert_eq!(bytes[3], id);
+            let record = Record::from_bytes(&bytes);
+            assert_eq!(record.sanitised(), (record, false));
+            assert_eq!(record.to_bytes(), bytes);
+        }
+    }
 
     #[test]
     fn a_car_or_flag_past_the_tables_is_put_back_to_the_first() {

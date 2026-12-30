@@ -381,7 +381,7 @@ pub fn shown_time(time: u32, first: u32, gaps: bool) -> (u32, bool) {
 
 /// A nationality's flag's sprite.
 pub fn flag_sprite(nationality: u8) -> u32 {
-    nationality as u32 + 0x1C
+    crate::nationalities::flag_sprite(u32::from(nationality))
 }
 
 /// A car's sprite in the lobby (cars 0x18 and 0x19 swapped).
@@ -605,6 +605,9 @@ mod tests {
         assert_eq!(car_sprite(0x19), 0x18 + 0x44);
         assert_eq!(car_sprite(3), 0x47);
         assert_eq!(flag_sprite(2), 0x1E);
+        assert_eq!(flag_sprite(40), 0x10000);
+        assert_eq!(flag_sprite(53), 0x1000D);
+        assert_eq!(flag_sprite(54), 0x1C);
         assert_eq!(text_value(true, || unreachable!()), Value::Edited);
         assert_eq!(text_value(false, || 0), Value::Nothing);
         assert_eq!(text_value(false, || b'a'), Value::AsIs);

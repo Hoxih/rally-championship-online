@@ -988,6 +988,7 @@ mod tests {
             table(one(), &|t| t.rows[0].name.clear()).is_err(),
             "no name"
         );
+        assert!(table(one(), &|t| t.rows[0].nation = 53).is_ok());
         assert!(why(one(), &|t| t.rows[0].nation = MAX_FLAG as u8 + 1).contains("nationality"));
         assert!(table(one(), &|t| t.rows[0].car = "Game 4".into()).is_err());
         assert!(table(vec![row(ResultTime::Time(MAX_RESULT_TIME_MS + 1))], &|_| {}).is_err());

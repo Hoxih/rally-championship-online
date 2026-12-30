@@ -148,6 +148,8 @@ pub struct FontStores {
     pub glyph_tables: GlyphTables,
     /// The palettes and glyph tables the fonts and sprites draw with.
     pub glyph_store: GlyphStore,
+    /// First appended nationality glyph in the current menu sprite table.
+    pub flag_glyph_base: Cell<u32>,
     /// The blended font's palette (`BLENDED_PLACE`), 1024 bytes of which 15 entries are made; the
     /// installer's bar draws with it too.
     pub blended_palette: [Cell<u32>; 256],
@@ -164,6 +166,7 @@ impl FontStores {
             game_fonts_memory: GameFontsMemory::new(),
             glyph_tables: GlyphTables::new(),
             glyph_store: GlyphStore::new(),
+            flag_glyph_base: Cell::new(0),
             blended_palette: [const { Cell::new(0) }; 256],
             kerning: std::sync::Mutex::new([0; rc2k_core::strings::text::KERNING_ROWS * 2]),
         }

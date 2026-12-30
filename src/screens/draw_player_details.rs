@@ -36,9 +36,7 @@ pub const SHORT: Layout = Layout {
     controller_item: 8,
     second_view: false,
 };
-/// The tables' lengths (each ended by -1): 40 nationalities, seven views, six second
-/// views.
-const NATIONALITIES: u32 = 40;
+/// The view tables' lengths, excluding the end markers.
 const VIEWS: u32 = 7;
 const SECOND_VIEWS: u32 = 6;
 
@@ -69,11 +67,12 @@ pub fn draw_player_page(
     }
     // The logic is in `rc2k_core::screens::player_details`; the strings looked up (and refused)
     // before anything is drawn, the second view of 5 made 0 then.
-    let nationality_id = string(
-        &captions_store::NATIONALITIES,
-        player.nationality,
-        NATIONALITIES,
-    )?;
+    let nationality_id = rc2k_core::nationalities::name_id(player.nationality)
+        .ok_or(BadInput("a player past the nationality table"))?;
+    debug_assert_eq!(
+        captions_store::NATIONALITIES[player.nationality as usize],
+        nationality_id
+    );
     let view_id = string(&captions_store::VIEWS, player.view, VIEWS)?;
     let second_view_id = if layout.second_view {
         let view = if player.second_view == 5 {

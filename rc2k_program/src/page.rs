@@ -804,9 +804,9 @@ impl ColumnColor {
     }
 }
 
-/// The last flag number a [`ColumnKind::Flag`] cell may name: 39. A cell past it refuses the
+/// The last flag number a [`ColumnKind::Flag`] cell may name. A cell past it refuses the
 /// page ([When a handler fails](crate::event::Event#when-a-handler-fails)).
-pub const MAX_FLAG: u32 = 39;
+pub const MAX_FLAG: u32 = 53;
 /// The last car number a [`ColumnKind::Car`] cell or a [`PictureSource::Car`] may name: 255.
 /// The game's cars are 0 to 33 and the mods in force add more; a page that names a car that is
 /// not in force stops the program when it is shown. A cell past 255 refuses the page.

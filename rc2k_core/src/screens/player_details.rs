@@ -27,7 +27,7 @@ pub struct Details<T> {
     /// The cursor's blink: drawn while 1.
     pub blink: bool,
     pub nationality: u32,
-    /// `CaptionTables.nationalities[0][nationality]`.
+    /// The name string from [`crate::nationalities::name_id`].
     pub nationality_id: u32,
     /// `CaptionTables.views[0][view]`.
     pub view_id: u32,
@@ -71,7 +71,11 @@ pub fn player_details<S: Screen<Font = Font, Work = Work>>(
     }
     s.string(Font::Value, d.nationality_id, x, 0xEF)?;
     let width = s.measure_string(Font::Measure, d.nationality_id, x)?;
-    s.sprite(0x1C + d.nationality, width.wrapping_add(0x1CA) as i32, 0xF3)?;
+    s.sprite(
+        crate::nationalities::flag_sprite(d.nationality),
+        width.wrapping_add(0x1CA) as i32,
+        0xF3,
+    )?;
     s.string(Font::Value, d.view_id, x, 0x10A)?;
     let mut y = 0x125;
     if let Some(id) = d.second_view_id {
@@ -190,5 +194,14 @@ mod tests {
         player_details(&mut s, &short).unwrap();
         assert!(!s.0.iter().any(|l| l.contains(" s4 ")));
         assert_eq!(s.0.last().unwrap(), "sprite 0x6 0x1c4 0x15b");
+        let mut s = Record::default();
+        let chile = Details {
+            nationality: 40,
+            nationality_id: crate::nationalities::name_id(40).unwrap(),
+            ..short
+        };
+        player_details(&mut s, &chile).unwrap();
+        assert!(s.0.contains(&"Value s2b00 0x1bb 0xef".to_string()));
+        assert!(s.0.contains(&"sprite 0x10000 0x1e8 0xf3".to_string()));
     }
 }
